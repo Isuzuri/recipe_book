@@ -40,8 +40,7 @@ module Api
             end
 
             def set_ingredient
-                @ingredient = Ingredient.find_by(id: params[:id])
-                render json: "Ingredient not found" if @ingredient == nil
+                @ingredient = Ingredient.find(id: params[:id])
             end
         end
     end

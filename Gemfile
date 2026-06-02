@@ -53,3 +53,6 @@ group :development, :test do
 end
 
 gem "panko_serializer"
+gem "kaminari", "~> 1.2"
+
+gem "pundit", "~> 2.5"

@@ -5,19 +5,19 @@ module Api
             before_action :set_user_recipes, only: [ :update, :destroy ]
 
             def index
-                @recipes = filtered_recipes(Recipe.all).includes(:user, :recipe_ingredients, :ingredients)
-                render json: serialize_many(@recipes, RecipeSerializer)
+                @recipes = filtered_recipes(Recipe.all)
+                render json: paginate(@recipes, RecipeSerializer)
             end
 
             def my_recipes
-                @recipes = filtered_recipes(current_user.recipes).includes(:user, :recipe_ingredients, :ingredients)
-                render json: serialize_many(@recipes, RecipeSerializer)
+                @recipes = filtered_recipes(current_user.recipes)
+                render json: paginate(@recipes, RecipeSerializer)
             end
 
             def create
                 @recipe = current_user.recipes.build(recipe_params)
                 if @recipe.save
-                    render json: @recipe
+                    render json: serialize(@recipe, RecipeSerializer)
                 else
                     render json: @recipe.errors, status: :unprocessable_entity
                 end
@@ -29,7 +29,7 @@ module Api
 
             def update
                 if @recipe.update(recipe_params)
-                    render json: @recipe
+                    render json: serialize(@recipe, RecipeSerializer)
                 else
                     render json: @recipe.errors
                 end
@@ -48,13 +48,11 @@ module Api
             end
 
             def set_recipe
-                @recipe = Recipe.find_by(id: params[:id])
-                render json: "Recipe not found" if @recipe == nil
+                @recipe = Recipe.find(params[:id])
             end
 
             def set_user_recipes
-                @recipe = current_user.recipes.find_by(id: params[:id])
-                render json: "Recipe not found" if @recipe == nil
+                @recipe = current_user.recipes.find(params[:id])
             end
 
             def filtered_recipes(scope)
@@ -62,6 +60,9 @@ module Api
                     .by_spiciness(params[:spiciness])
                     .cooking_time_less_than(params[:max_cooking_time])
                     .search_by_name(params[:query])
+                    .includes(:user, :recipe_ingredients, :ingredients)
+                    .page(params[:page])
+                    .per(params[:per_page] || 10)
             end
         end
     end
